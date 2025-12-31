@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login da Loja - PromoCity</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        .login-container {
+            max-width: 450px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #0d6efd, #0099ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: white;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #cbd5e1;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0d6efd, #0099ff);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(13, 110, 253, 0.3);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .erro-message {
+            display: none;
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #991b1b;
+            font-weight: 600;
+        }
+
+        .erro-message i {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .link-cadastro {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .link-cadastro a {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .link-cadastro a:hover {
+            text-decoration: underline;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 24px 0;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            display: none;
+        }
+
+        .loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="container header-content">
+            <a href="index.html" style="font-size: 1.5rem; cursor: pointer; padding: 4px;">
+                <i class='bx bx-arrow-back'></i>
+            </a>
+            <h2 style="font-size: 1rem; font-weight: 700; flex: 1; text-align: center;">Login da Loja</h2>
+            <div style="width: 40px;"></div>
+        </div>
+    </header>
+
+    <main class="login-container">
+        <div class="login-header">
+            <h1>Acessar Minha Loja</h1>
+            <p>Faça login para gerenciar sua loja</p>
+        </div>
+
+        <div class="erro-message" id="erroMsg">
+            <i class='bx bxs-error-circle'></i>
+            <span id="erroTexto"></span>
+        </div>
+
+        <form id="formLogin">
+            <div class="form-group">
+                <label for="email">
+                    <i class='bx bxs-envelope'></i> Email
+                </label>
+                <input type="email" id="email" name="email" placeholder="seu@email.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="senha">
+                    <i class='bx bxs-lock'></i> Senha
+                </label>
+                <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required>
+            </div>
+
+            <button type="submit" class="btn-login" id="btnLogin">
+                <i class='bx bxs-lock-open'></i>
+                <span id="btnTexto">Entrar</span>
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 16px; font-size: 0.9rem;">
+            <a href="recuperar-senha.html" style="color: var(--primary-color); text-decoration: none;">Esqueci minha senha</a>
+        </div>
+
+        <div class="divider">OU</div>
+
+        <div class="link-cadastro">
+            Não tem loja? <a href="cadastro.html">Cadastre uma agora</a>
+        </div>
+
+        <div class="link-cadastro" style="margin-top: 12px; border-top: 1px solid #e2e8f0; padding-top: 12px;">
+            <a href="index.html">Voltar ao início →</a>
+        </div>
+    </main>
+
+    <!-- MENU DE NAVEGAÇÃO INFERIOR -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item" title="Início" id="navHome">
+            <i class='bx bxs-home'></i>
+            <span>Início</span>
+        </a>
+        <a href="explorar.html" class="nav-item" title="Explorar" id="navExplore">
+            <i class='bx bxs-compass'></i>
+            <span>Explorar</span>
+        </a>
+        <a href="favoritos.html" class="nav-item" title="Favoritos" id="navFav">
+            <i class='bx bxs-heart'></i>
+            <span>Favoritos</span>
+        </a>
+        <a href="perfil.html" class="nav-item" title="Minha Loja" id="navProfile">
+            <i class='bx bxs-store'></i>
+            <span>Loja</span>
+        </a>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/lojas-supabase.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        document.getElementById('formLogin').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const senha = document.getElementById('senha').value;
+            const btnLogin = document.getElementById('btnLogin');
+            const btnTexto = document.getElementById('btnTexto');
+            const erroMsg = document.getElementById('erroMsg');
+            const erroTexto = document.getElementById('erroTexto');
+
+            try {
+                // Limpar erro anterior
+                erroMsg.style.display = 'none';
+                btnLogin.disabled = true;
+                btnTexto.innerHTML = '<i class="bx bx-loader loading"></i> <span class="loading">Entrando...</span>';
+
+                // FIX #3: Usar função com mensagens descritivas
+                const result = await fazerLoginLojaComMensagensDescritivas(email, senha);
+                
+                if (!result.sucesso) {
+                    throw new Error(result.erro);
+                }
+
+                // Login bem-sucedido, redirecionar
+                setTimeout(() => {
+                    window.location.href = 'perfil.html';
+                }, 500);
+
+            } catch (error) {
+                console.error('Erro:', error);
+                erroMsg.style.display = 'block';
+                erroTexto.textContent = error.message || 'Erro ao fazer login';
+                btnLogin.disabled = false;
+                btnTexto.innerHTML = '<i class="bx bxs-lock-open"></i> Entrar';
+            }
+        });
+    </script>
+</body>
+
+</html>

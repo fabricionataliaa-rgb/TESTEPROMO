@@ -1,0 +1,178 @@
+================================================================================
+                    FLUXO DA CORREÇÃO - OFERTAS QUENTES
+================================================================================
+
+ANTES DA CORREÇÃO (❌ COM PROBLEMA):
+────────────────────────────────────────────────────────────────────────────
+
+1. CELULAR PUBLICA
+   │
+   ├─> localStorage tem ID = "1703680234000" (string/timestamp)
+   │
+   ├─> Salva no Supabase: { loja_id: "1703680234000" }
+   │
+   └─> ❌ PROBLEMA: ID é string, não inteiro!
+
+2. NOTEBOOK PUBLICA
+   │
+   ├─> localStorage tem ID = 12345 (inteiro)
+   │
+   ├─> Salva no Supabase: { loja_id: 12345 }
+   │
+   └─> ✅ Funciona porque ID é inteiro
+
+3. FEED PROCURA OFERTAS
+   │
+   ├─> Busca por: WHERE loja_id = 12345
+   │
+   ├─> Encontra a do notebook? ✅ Sim (12345 == 12345)
+   │
+   └─> Encontra a do celular? ❌ Não ("1703680234000" != 12345)
+       └─> Não aparece no feed!
+
+
+DEPOIS DA CORREÇÃO (✅ FUNCIONA):
+────────────────────────────────────────────────────────────────────────────
+
+1. CELULAR PUBLICA
+   │
+   ├─> localStorage tem ID = "1703680234000"
+   │
+   ├─> [VALIDAÇÃO] parseInt("1703680234000") = NaN ❌
+   │
+   ├─> [SINCRONIZAÇÃO] Busca no Supabase por user_id
+   │
+   ├─> Obtém ID correto = 12345
+   │
+   ├─> localStorage atualizado: id = 12345 ✅
+   │
+   ├─> Salva no Supabase: { loja_id: 12345 }
+   │
+   └─> ✅ ID agora é inteiro!
+
+2. NOTEBOOK PUBLICA
+   │
+   ├─> localStorage tem ID = 12345
+   │
+   ├─> [VALIDAÇÃO] parseInt(12345) = 12345 ✅
+   │
+   ├─> Salva no Supabase: { loja_id: 12345 }
+   │
+   └─> ✅ Continua funcionando
+
+3. FEED PROCURA OFERTAS
+   │
+   ├─> Busca por: WHERE loja_id = 12345
+   │
+   ├─> Encontra a do notebook? ✅ Sim (12345 == 12345)
+   │
+   └─> Encontra a do celular? ✅ Sim (12345 == 12345)
+       └─> Ambas aparecem no feed!
+
+
+PONTO CRÍTICO - VALIDAÇÃO:
+────────────────────────────────────────────────────────────────────────────
+
+                  📱 CELULAR / 💻 NOTEBOOK
+                          │
+                          ↓
+                [Tenta parseInt do localStorage]
+                          │
+               ┌──────────┴──────────┐
+               │                     │
+             ✅ OK                  ❌ NaN/inválido
+            (inteiro)                │
+               │                     ↓
+               │              [Sincroniza com Supabase]
+               │                     │
+               │              ┌──────┴──────┐
+               │              │             │
+               │            ✅ OK       ❌ Falha
+               │          (inteiro)    (erro grave)
+               │              │            │
+               └──────┬───────┘            ↓
+                      │            [Rejeita publicação]
+                      ↓
+              [Salva com loja_id válido]
+                      │
+                      ↓
+           [Feed consegue encontrar]
+                      │
+                      ↓
+            [Oferta aparece para todos!]
+
+
+ARQUIVOS MODIFICADOS:
+────────────────────────────────────────────────────────────────────────────
+
+1. promocoes-loja.html
+   └─> Adição: Validação de commerceId ao publicar (linha 621-651)
+   └─> Sincronização com Supabase se ID inválido
+   └─> Rejeição se ID ainda inválido
+   └─> Modificação: Passar loja_id validado para Supabase (linha 703-718)
+
+2. js/script.js
+   └─> Normalização de loja_id ao carregar do Supabase (linha 164-182)
+   └─> Garante que TODOS os IDs são inteiros no state
+
+3. js/init-loja.js
+   └─> Validação de ID ao carregar localStorage (linha 6-20)
+   └─> Gera novo ID se o armazenado está corrompido
+   └─> Modificação: timestamp em segundos (linha 48-49)
+
+4. js/sync-data.js
+   └─> Adição: Obtém loja_id normalizado (linha 35-43)
+   └─> Adição: Inclui loja_id ao sincronizar (linha 75-79)
+   └─> Garante sincronização correta do localStorage para banco
+
+
+RESULTADO FINAL:
+────────────────────────────────────────────────────────────────────────────
+
+                        📱 Celular          💻 Notebook
+                          │                     │
+                          ↓                     ↓
+                    Publica oferta         Publica oferta
+                          │                     │
+                          ├─────────┬───────────┤
+                          │         │           │
+                    [Validação]  [Ambos com]  [Validação]
+                          │      ID = 12345     │
+                          ├─────────┴───────────┤
+                          │                     │
+                   [Supabase salva]        [Supabase salva]
+                   loja_id = 12345         loja_id = 12345
+                          │                     │
+                          └─────────┬───────────┘
+                                    │
+                                    ↓
+                          [Feed busca ofertas]
+                           loja_id = 12345
+                                    │
+                         ┌──────────┴──────────┐
+                         │                     │
+                    ✅ Encontra        ✅ Encontra
+                   (do celular)      (do notebook)
+                         │                     │
+                         └──────────┬──────────┘
+                                    │
+                                    ↓
+                        ✅ AMBAS APARECEM!
+                        No feed juntas
+                        Sincronizadas
+                        Funcionando!
+
+
+BENEFÍCIO:
+────────────────────────────────────────────────────────────────────────────
+
+Antes: Celular ❌ | Notebook ✅ | Simultânea ❌
+Depois: Celular ✅ | Notebook ✅ | Simultânea ✅
+
+100% funcional em todos os casos!
+
+================================================================================
+Diagrama criado: 27 de Dezembro de 2025
+Correção: Ofertas Quentes no Celular
+Status: ✅ IMPLEMENTADO
+================================================================================

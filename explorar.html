@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explorar Lojas - PromoCity</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="container header-content">
+            <a href="index.html" style="font-size: 1.5rem; cursor: pointer; padding: 4px;">
+                <i class='bx bx-arrow-back'></i>
+            </a>
+            <h2 style="font-size: 1rem; font-weight: 700; flex: 1; text-align: center;">Nossas Lojas</h2>
+            <a href="suporte.html" class="btn-icon" title="Suporte" style="font-size: 1.5rem; cursor: pointer; padding: 4px;">
+                <i class='bx bx-question-mark'></i>
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Busca -->
+        <div class="search-container">
+            <div class="search-input-wrapper">
+                <i class='bx bx-search'></i>
+                <input type="text" id="searchInput" class="search-input" placeholder="Buscar lojas...">
+            </div>
+        </div>
+
+        <!-- Categorias -->
+        <section class="categories-grid" id="categoriesContainer">
+            <!-- Injetado via JS -->
+        </section>
+
+        <!-- Todas as Lojas -->
+        <section>
+            <div class="section-header">
+                <div class="section-title"><i class='bx bxs-store' style="color:#0d6efd"></i> Todas as Lojas</div>
+            </div>
+
+            <div class="feed-grid" id="storesContainer" style="grid-template-columns: 1fr; gap: 12px;">
+                <!-- Injetado via JS -->
+            </div>
+        </section>
+
+        <!-- RODAPÉ -->
+        <footer
+            style="text-align: center; padding: 30px 20px; color: #64748b; font-size: 0.8rem; margin-top: 40px; border-top: 1px solid #e2e8f0; background: #fff;">
+            <p style="margin-bottom: 8px; font-size: 0.9rem;"><strong>PromoCity</strong> é uma iniciativa 100% privada.
+            </p>
+            <p style="line-height: 1.4;">Este aplicativo não possui qualquer vínculo oficial, parceria ou ligação com a
+                Prefeitura Municipal ou administração pública da cidade.</p>
+            <p style="margin-top: 16px; font-size: 0.75rem; opacity: 0.8;"><a href="suporte.html" style="color: #0d6efd; text-decoration: none;">Suporte</a></p>
+        </footer>
+    </main>
+
+    <!-- MENU DE NAVEGAÇÃO INFERIOR -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item" title="Início" id="navHome">
+            <i class='bx bxs-home'></i>
+            <span>Início</span>
+        </a>
+        <a href="explorar.html" class="nav-item active" title="Explorar" id="navExplore">
+            <i class='bx bxs-compass'></i>
+            <span>Explorar</span>
+        </a>
+        <a href="favoritos.html" class="nav-item" title="Favoritos" id="navFav">
+            <i class='bx bxs-heart'></i>
+            <span>Favoritos</span>
+        </a>
+        <a href="perfil.html" class="nav-item" title="Minha Loja" id="navProfile">
+            <i class='bx bxs-store'></i>
+            <span>Loja</span>
+        </a>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/lojas-supabase.js"></script>
+    <script src="js/curtidas.js"></script>
+    <script src="js/store-link-component.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        // Inicializar a página de exploração
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadData();
+            renderCategories();
+            renderStores();
+            setupSearch();
+            // Carregar curtidas APÓS renderizar os botões
+            setTimeout(() => carregarCurtidas(), 100);
+        });
+    </script>
+</body>
+
+</html>

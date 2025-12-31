@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia da Cidade - Ofertas e Comércios</title>
+
+    <!-- CSS e Ícones -->
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+    <!-- Fonte Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0d6efd">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%230d6efd' width='100' height='100'/><text x='50' y='60' font-size='70' text-anchor='middle' fill='white' font-weight='bold'>🏪</text></svg>">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="container header-content">
+            <!-- Logo Texto Colorido - Centralizado -->
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div></div>
+                <div class="brand-logo">
+                    <span style="color: #0d6efd;">Pro</span><span style="color: #f59e0b;">mo</span><span
+                        style="color: #198754;">Ci</span><span style="color: #dc3545;">ty</span>
+                </div>
+
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <!-- Botão Instalar (Oculto por padrão) -->
+                    <button id="btnInstalarApp" class="btn-primary"
+                        style="display: none; font-size: 0.8rem;">
+                        <i class='bx bxs-download'></i> Instalar App
+                    </button>
+
+                    <a href="suporte.html" class="btn-icon" title="Suporte">
+                        <i class='bx bx-question-mark'></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Busca -->
+         <div class="search-container">
+             <div class="search-input-wrapper">
+                 <i class='bx bx-search'></i>
+                 <input type="text" id="searchInput" class="search-input"
+                     placeholder="Buscar lojas, lanches ou serviços...">
+             </div>
+         </div>
+
+        <!-- Stories -->
+        <section class="stories-section" style="position: relative;">
+            <div class="stories-track" id="storiesContainer">
+                <!-- Injetado via JS -->
+                <div class="story-item loading-skeleton">
+                    <div class="story-preview" style="background:#eee;"></div>
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- Categorias -->
+        <section class="categories-grid" id="categoriesContainer">
+            <!-- Injetado via JS -->
+        </section>
+
+        <!-- Banner Loja Virtual Grátis - Com Carrossel -->
+        <style>
+            @keyframes pulse-ring {
+                0% {
+                    box-shadow: 0 0 0 0 rgba(32, 201, 151, 0.7), 0 0 0 8px rgba(32, 201, 151, 0.4);
+                }
+
+                100% {
+                    box-shadow: 0 0 0 8px rgba(32, 201, 151, 0), 0 0 0 16px rgba(32, 201, 151, 0);
+                }
+            }
+
+            @keyframes shake {
+
+                0%,
+                100% {
+                    transform: translateX(0) scale(1);
+                }
+
+                25% {
+                    transform: translateX(-1px) scale(1.02);
+                }
+
+                75% {
+                    transform: translateX(1px) scale(1.02);
+                }
+            }
+
+            .banner-shop {
+                animation: pulse-ring 2s infinite;
+                border: 2px solid rgba(255, 255, 255, 0.3);
+            }
+
+            .banner-shop:hover {
+                animation: shake 0.5s ease-in-out !important;
+            }
+
+            /* Carrossel Estilos */
+            .carousel-container {
+                position: relative;
+                border-radius: 10px;
+                overflow: hidden;
+                background: linear-gradient(135deg, #10b981, #14b8a6);
+                margin-bottom: 20px;
+            }
+
+            .carousel-wrapper {
+                position: relative;
+                width: 100%;
+                height: 120px;
+                overflow: hidden;
+            }
+
+            .carousel-track {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                transition: transform 0.5s ease-in-out;
+            }
+
+            .carousel-slide {
+                min-width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .carousel-slide img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .carousel-dots {
+                position: absolute;
+                bottom: 12px;
+                left: 50%;
+                transform: translateX(-50%);
+                display: flex;
+                gap: 6px;
+                z-index: 10;
+            }
+
+            .carousel-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.6);
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+            .carousel-dot.active {
+                background: white;
+                width: 20px;
+                border-radius: 4px;
+            }
+
+            .carousel-overlay {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: linear-gradient(to top, rgba(0, 0, 0, 0.4), transparent);
+                padding: 12px 16px;
+                z-index: 5;
+                text-align: center;
+                color: white;
+            }
+
+            .carousel-overlay h3 {
+                font-weight: 900;
+                margin: 0;
+                font-size: 0.85rem;
+                letter-spacing: 0.5px;
+            }
+
+            .carousel-overlay p {
+                font-size: 0.65rem;
+                opacity: 0.9;
+                margin: 0;
+                font-weight: 600;
+            }
+        </style>
+        <div style="padding: 0 16px;">
+            <div class="carousel-container">
+                <div class="carousel-wrapper">
+                    <div class="carousel-track" id="carouselTrack">
+                        <div class="carousel-slide">
+                            <img src="assets/img/Carrossel3.png" alt="Loja Virtual 1" onerror="this.src='https://via.placeholder.com/600x300/0d6efd/ffffff?text=Loja+Virtual'" style="width:100%; height:auto;">
+                        </div>
+                        <div class="carousel-slide">
+                            <img src="assets/img/combos.jpeg" alt="Loja Virtual 2" onerror="this.src='https://via.placeholder.com/600x300/f59e0b/ffffff?text=Combos'">
+                        </div>
+                        <div class="carousel-slide">
+                            <img src="assets/img/Carrossel3.png" alt="Loja Virtual 3" onerror="this.src='https://via.placeholder.com/600x300/198754/ffffff?text=Ofertas'">
+                        </div>
+                    </div>
+
+                    <!-- Dots -->
+                    <div class="carousel-dots" id="carouselDots">
+                        <span class="carousel-dot active" data-slide="0"></span>
+                        <span class="carousel-dot" data-slide="1"></span>
+                        <span class="carousel-dot" data-slide="2"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Promoções do Dia - Carrossel -->
+        <section>
+            <div class="section-header">
+                <div class="section-title"><i class='bx bxs-hot' style="color:#ff3d00"></i> Ofertas Quentes</div>
+                <button id="btnVerFeed" class="see-all"
+                    style="background: none; border: none; cursor: pointer; font-weight: 600;">Ver Feed</button>
+            </div>
+
+            <div class="promos-carousel" id="promosContainer">
+                <!-- Injetado via JS -->
+            </div>
+        </section>
+
+        <!-- Modal Feed Completo -->
+        <div id="feedModal" class="feed-modal d-none">
+            <div class="feed-modal-header">
+                <button id="feedModalClose" class="btn-icon" style="position: absolute; left: 16px;">
+                    <i class='bx bx-x'></i>
+                </button>
+                <h2 style="text-align: center; margin: 0;">Todas as Ofertas</h2>
+                <div style="width: 40px;"></div>
+            </div>
+            <div class="feed-modal-content" id="feedModalContent">
+                <!-- Injetado via JS -->
+            </div>
+        </div>
+
+        <!-- Ofertas da Semana - Carrossel -->
+        <section>
+            <div class="section-header">
+                <div class="section-title"><i class='bx bxs-calendar' style="color:#0d6efd"></i> Ofertas da Semana</div>
+                <button id="btnVerFeedSemana" class="see-all"
+                    style="background: none; border: none; cursor: pointer; font-weight: 600;">Ver Feed</button>
+            </div>
+
+            <div class="promos-carousel" id="promosSemanaContainer">
+                <!-- Injetado via JS -->
+            </div>
+        </section>
+
+        <!-- Modal Feed Semana -->
+        <div id="feedModalSemana" class="feed-modal d-none">
+            <div class="feed-modal-header">
+                <button id="feedModalSemanaClose" class="btn-icon" style="position: absolute; left: 16px;">
+                    <i class='bx bx-x'></i>
+                </button>
+                <h2 style="text-align: center; margin: 0;">Ofertas da Semana</h2>
+                <div style="width: 40px;"></div>
+            </div>
+            <div class="feed-modal-content" id="feedModalSemanaContent">
+                <!-- Injetado via JS -->
+            </div>
+        </div>
+
+        <!-- RODAPÉ LEGAL -->
+        <footer
+            style="text-align: center; padding: 30px 20px; color: #64748b; font-size: 0.8rem; margin-top: 40px; border-top: 1px solid #e2e8f0; background: #fff;">
+            <p style="margin-bottom: 8px; font-size: 0.9rem;"><strong>PromoCity</strong> é uma iniciativa 100% privada.
+            </p>
+            <p style="line-height: 1.4;">Este aplicativo não possui qualquer vínculo oficial, parceria ou ligação com a
+                Prefeitura Municipal ou administração pública da cidade.</p>
+            <p style="margin-top: 16px; font-size: 0.75rem; opacity: 0.8;"><a href="suporte.html" style="color: #0d6efd; text-decoration: none;">Suporte</a> | &copy; 2025 PromoCity - Todos os direitos
+                reservados.</p>
+        </footer>
+
+    </main>
+
+    <!-- MENU DE NAVEGAÇÃO INFERIOR -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item active" title="Início" id="navHome">
+            <i class='bx bxs-home'></i>
+            <span>Início</span>
+        </a>
+        <a href="explorar.html" class="nav-item" title="Explorar" id="navExplore">
+            <i class='bx bxs-compass'></i>
+            <span>Explorar</span>
+        </a>
+        <a href="favoritos.html" class="nav-item" title="Favoritos" id="navFav">
+            <i class='bx bxs-heart'></i>
+            <span>Favoritos</span>
+        </a>
+        <a href="perfil.html" class="nav-item" title="Minha Loja" id="navProfile">
+            <i class='bx bxs-store'></i>
+            <span>Loja</span>
+        </a>
+    </nav>
+
+    <!-- 🔒 Modal Notificações Removido - Usando apenas alerta de conteúdo novo -->
+
+    <!-- Modal Story (Fullscreen) -->
+    <div id="storyModal" class="story-modal d-none">
+        <button id="storyCloseBtn" class="story-close-btn"><i class='bx bx-x'></i></button>
+
+        <div class="story-display-container">
+            <img id="storyImage" src="" alt="Story" class="story-image">
+        </div>
+
+        <!-- Indicador de Stories com Bolinhas -->
+        <div class="story-progress-dots" id="storyProgressDots">
+            <!-- Preenchido via JavaScript -->
+        </div>
+
+        <!-- Info Story -->
+         <div class="story-info">
+             <div class="story-info-left">
+                 <img id="storyStoreLogo" src="" alt="Logo" class="story-store-logo" onerror="this.style.display='none'">
+                 <div class="story-store-info">
+                     <div class="story-store-name" id="storyStoreName">Loja</div>
+                     <small id="storyStoreTime">Agora</small>
+                 </div>
+             </div>
+         </div>
+
+        <!-- Botões Curtir e WhatsApp (lado a lado) -->
+        <div id="storyActionsContainer" style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 16px; align-items: center; justify-content: center;">
+            <div id="storyLikeContainer"></div>
+            <button id="storyWhatsappBtn" class="btn-wa-story" style="background: none; border: none; cursor: pointer; font-size: 1.5rem; color: rgba(255,255,255,0.9); transition: all 0.2s ease; padding: 8px;">
+                <i class='bx bxl-whatsapp'></i>
+            </button>
+        </div>
+
+         <!-- Navegação -->
+         <button id="storyPrevBtn" class="story-nav-btn story-prev"><i class='bx bx-chevron-left'></i></button>
+         <button id="storyNextBtn" class="story-nav-btn story-next"><i class='bx bx-chevron-right'></i></button>
+    </div>
+
+    <!-- 🔧 DEBUG PANEL STYLES - Remover depois -->
+    <style>
+        #debugPanelHome {
+            position: fixed;
+            bottom: 100px;
+            right: 10px;
+            width: 320px;
+            max-height: 350px;
+            background: rgba(0, 0, 0, 0.9);
+            color: #0f0;
+            border: 2px solid #0f0;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 11px;
+            z-index: 10000;
+            overflow-y: auto;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        #debugPanelHome p {
+            margin: 3px 0;
+            line-height: 1.2;
+        }
+
+        #debugPanelHome .success { color: #0f0; }
+        #debugPanelHome .warning { color: #ff8800; }
+        #debugPanelHome .error { color: #ff3333; }
+        #debugPanelHome .info { color: #00aaff; }
+
+        #debugToggleHome {
+            position: fixed;
+            bottom: 110px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            background: rgba(0, 255, 0, 0.8);
+            color: #000;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 10001;
+            font-size: 16px;
+        }
+    </style>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/storage-config.js"></script>
+    <script src="js/data-validation.js"></script>
+    <script src="js/lojas-supabase.js"></script>
+    <script src="js/sync-data.js"></script>
+    <script src="js/curtidas.js"></script>
+    <script src="js/store-link-component.js"></script>
+    <script src="js/content-alert.js"></script>
+    <script src="js/script.js?v=4"></script>
+    
+    <script>
+        // 🔧 DEBUG SYSTEM HOME - Remover após testes
+        const DEBUG_HOME = {
+            enabled: true,
+            logs: [],
+            
+            log: function(message, type = 'info') {
+                const timestamp = new Date().toLocaleTimeString();
+                const logEntry = `[${timestamp}] ${message}`;
+                this.logs.push({ message: logEntry, type });
+                
+                if (this.logs.length > 15) {
+                    this.logs.shift();
+                }
+                
+                this.render();
+                console.log(`[DEBUG-HOME] ${logEntry}`);
+            },
+            
+            success: function(message) { this.log(`✔️ ${message}`, 'success'); },
+            error: function(message) { this.log(`❌ ${message}`, 'error'); },
+            warning: function(message) { this.log(`⚠️ ${message}`, 'warning'); },
+            info: function(message) { this.log(`ℹ️ ${message}`, 'info'); },
+            
+            render: function() {
+                if (!this.enabled) return;
+                
+                let panel = document.getElementById('debugPanelHome');
+                if (!panel) {
+                    panel = document.createElement('div');
+                    panel.id = 'debugPanelHome';
+                    document.body.appendChild(panel);
+                    
+                    const toggle = document.createElement('button');
+                    toggle.id = 'debugToggleHome';
+                    toggle.textContent = '🔧';
+                    toggle.onclick = () => {
+                        const p = document.getElementById('debugPanelHome');
+                        p.style.display = p.style.display === 'none' ? 'block' : 'none';
+                    };
+                    document.body.appendChild(toggle);
+                }
+                
+                panel.innerHTML = '<strong style="color:#0f0; display:block; margin-bottom:6px;">🐛 FEED</strong>' + 
+                    this.logs.map(log => `<p class="${log.type}">${log.message}</p>`).join('');
+            }
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => DEBUG_HOME.render());
+        } else {
+            DEBUG_HOME.render();
+        }
+    </script>
+    <script>
+        // Processar query params para abrir promo automaticamente
+        // Nota: viewStory agora é processado em script.js initApp() para sincronização correta
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const scrollToPromo = urlParams.get('scrollTo');
+            
+            if (scrollToPromo) {
+                console.log('🔥 Scrollando para promo:', scrollToPromo);
+                // Aguardar dados carregarem
+                // 🔒 CORREÇÃO: Aumentar timeout
+                setTimeout(() => {
+                    const promoElement = document.getElementById(scrollToPromo);
+                    if (promoElement) {
+                        promoElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    } else {
+                        console.warn('Promoção não encontrada:', scrollToPromo);
+                    }
+                }, 1000);  // 🔒 CORREÇÃO: Aumentado de 500ms para 1000ms
+            }
+        });
+
+        // Verificar autenticação (apenas para lojistas)
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const { data, error } = await supabaseClient.auth.getSession();
+                if (!data.session) {
+                    // Redirecionar para login se não estiver autenticado
+                    // Comentado para não quebrar a navegação anônima
+                    // window.location.href = 'auth.html';
+                }
+            } catch (error) {
+                console.log('Modo offline - navegação anônima permitida');
+            }
+        });
+
+        // Recarregar promoções quando a página recebe foco (volta do feed)
+        window.addEventListener('focus', async () => {
+            console.log('📍 Página recebeu foco - recarregando promoções...');
+            // Recarregar dados do localStorage com validação
+            try {
+                // 🔒 Usar função validada de localStorage
+                const promosLocais = loadPromotionsFromLocalStorage();
+                
+                if (promosLocais.length > 0) {
+                    console.log('📍 Promoções locais recarregadas:', promosLocais.length);
+                    // 🔒 Usar merge seguro para evitar duplicatas
+                    const promosAntesDoMerge = state.promocoes.length;
+                    state.promocoes = mergeArraysNoDuplicates(state.promocoes, promosLocais);
+                    const novasPromos = state.promocoes.length - promosAntesDoMerge;
+                    console.log(`📍 Merge: ${promosAntesDoMerge} → ${state.promocoes.length} promoções (+${novasPromos} novas)`);
+                    
+                    // Renderizar novamente o feed
+                    renderPromotions();
+                    renderPromotionsSemana();
+                }
+            } catch (e) {
+                console.warn('Erro ao recarregar promoções:', e);
+                localStorage.removeItem('promosLoja');
+            }
+        });
+    </script>
+</body>
+
+</html>

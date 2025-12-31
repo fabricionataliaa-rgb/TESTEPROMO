@@ -1,0 +1,317 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║              DIAGRAMA COMPARATIVO: ANTES vs DEPOIS (MOBILE)                  ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+                          ❌ ANTES (Bugado)
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          USUÁRIO NO CELULAR                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  Preenche Formulário        │
+                    │  - Título                   │
+                    │  - Descrição                │
+                    │  - Preços                   │
+                    │  - Data                     │
+                    └─────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  Clica: POSTAR PROMOÇÃO     │
+                    └─────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  JavaScript envia POST      │
+                    │  /promocoes-loja.html       │
+                    └─────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  ✅ localStorage.setItem()  │
+                    │  Salva localmente OK        │
+                    └─────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  ✅ Supabase.insert()       │
+                    │  Salva no banco OK          │
+                    └─────────────────────────────┘
+                                    │
+                                    ▼
+            ┌───────────────────────────────────────────────┐
+            │  DEBUG PANEL MOSTRA:                         │
+            │  [12:33:39] ✅ Promoção criada com SUCESSO!  │
+            │  [12:33:39] ✅ Redirecionando...             │
+            └───────────────────────────────────────────────┘
+                                    │
+                                    ▼
+            ┌───────────────────────────────────────────────┐
+            │  ❌ CÓDIGO ANTIGO:                            │
+            │  window.location.href = 'index.html'          │
+            │                                               │
+            │  Problema: URL não muda!                     │
+            │  Browser usa CACHE                           │
+            └───────────────────────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  Browser (Mobile)           │
+                    │  Verifica: cache de         │
+                    │  'index.html' existe?       │
+                    │                             │
+                    │  ✅ SIM! (cache antigo)     │
+                    │  └─ Usa cache                │
+                    └─────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  index.html carrega         │
+                    │  (com dados ANTIGOS)        │
+                    │                             │
+                    │  loadData() sincroniza      │
+                    │  (mas dados antigos =       │
+                    │   sem promoção nova!)       │
+                    └─────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  FEED APARECE VAZIO         │
+                    │  ou SEM PROMOÇÃO NOVA       │
+                    │                             │
+                    │  ❌ FALHA DO USUÁRIO        │
+                    └─────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                        ✅ DEPOIS (Corrigido)
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          USUÁRIO NO CELULAR                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  Preenche Formulário        │
+                    │  - Título                   │
+                    │  - Descrição                │
+                    │  - Preços                   │
+                    │  - Data                     │
+                    └─────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  Clica: POSTAR PROMOÇÃO     │
+                    └─────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  JavaScript envia POST      │
+                    │  /promocoes-loja.html       │
+                    └─────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  ✅ localStorage.setItem()  │
+                    │  Salva localmente OK        │
+                    └─────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  ✅ Supabase.insert()       │
+                    │  Salva no banco OK          │
+                    └─────────────────────────────┘
+                                    │
+                                    ▼
+            ┌───────────────────────────────────────────────┐
+            │  DEBUG PANEL MOSTRA:                         │
+            │  [12:33:39] ✅ Promoção criada com SUCESSO!  │
+            │  [12:33:39] ✅ Navegando para feed...        │
+            └───────────────────────────────────────────────┘
+                                    │
+                                    ▼
+            ┌───────────────────────────────────────────────┐
+            │  ✅ CÓDIGO NOVO:                              │
+            │  window.location.href =                      │
+            │    'index.html?t=' + Date.now() +            │
+            │    '#feed-atualizado'                         │
+            │                                               │
+            │  Resultado:                                  │
+            │  'index.html?t=1735380818542                  │
+            │   #feed-atualizado'                           │
+            │                                               │
+            │  ✅ URL MUDOU! (timestamp único)             │
+            └───────────────────────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  Browser (Mobile)           │
+                    │  Verifica: cache de         │
+                    │  'index.html?t=1735...'     │
+                    │                             │
+                    │  ❌ NÃO! (URL diferente)    │
+                    │  └─ Ignora cache             │
+                    │  └─ Faz novo GET            │
+                    └─────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  index.html carrega         │
+                    │  (com dados FRESCOS)        │
+                    │                             │
+                    │  loadData() sincroniza      │
+                    │  (com dados atualizados     │
+                    │   = promoção nova!)         │
+                    └─────────────────────────────┘
+                                    │
+                                    ▼
+                    ┌─────────────────────────────┐
+                    │  FEED CARREGA COM DADOS     │
+                    │  Promoção no TOPO 🔥        │
+                    │                             │
+                    │  ✅ SUCESSO!                │
+                    └─────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                        COMPARAÇÃO: FLUXO DE DADOS
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─ ANTES ──────────────────────────────┐    ┌─ DEPOIS ──────────────────────────────┐
+│ POST to Supabase                     │    │ POST to Supabase                      │
+│         │                            │    │         │                            │
+│         ▼                            │    │         ▼                            │
+│ localStorage.setItem() ✅            │    │ localStorage.setItem() ✅             │
+│         │                            │    │         │                            │
+│         ▼                            │    │         ▼                            │
+│ window.location.href =               │    │ window.location.href =                │
+│ 'index.html'  ← URL não muda         │    │ 'index.html?t=123' ← URL MUDOU!      │
+│         │                            │    │         │                            │
+│         ▼                            │    │         ▼                            │
+│ Browser Cache?                       │    │ Browser Cache?                       │
+│  └─ Encontra cache ✅                │    │  └─ NÃO encontra (URL diferente)     │
+│  └─ Usa cache antigo ❌              │    │  └─ Faz novo GET ✅                  │
+│         │                            │    │         │                            │
+│         ▼                            │    │         ▼                            │
+│ index.html (antigo)                  │    │ index.html (fresco)                  │
+│  └─ Dados vazios                     │    │  └─ Dados atualizados                │
+│  └─ Promoção NÃO aparece ❌          │    │  └─ Promoção aparece ✅              │
+└──────────────────────────────────────┘    └───────────────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                      SEQUÊNCIA TÉCNICA DETALHADA
+═══════════════════════════════════════════════════════════════════════════════
+
+MOMENTO                   AÇÃO                          RESULTADO
+
+[1] User Action         Clica: POSTAR                   JavaScript dispara
+                                                        função enviarPromo()
+
+[2] Validação           Verifica campos                 Todos preenchidos ✅
+
+[3] POST                Envia dados ao Supabase         Request enviado
+
+[4] localStorage        Salva promoção                  Data: {promocoes: [...]}
+
+[5] Supabase            Insere no banco                 ID retornado: 563
+
+[6] DEBUG               Mostra sucesso                  [12:33:39] ✅ SUCESSO
+
+[7] Timeout             Aguarda 2 segundos              Feedback visual
+
+[8] URL Construction    Monta nova URL                  'index.html?t=...'
+
+[9] Navigation          window.location.href            Browser navega
+
+[10] Cache Check        Browser verifica cache          ❌ NÃO encontra
+                        (URL é única, nunca                (URL nunca foi
+                         foi requisitada antes)          requisitada)
+
+[11] Network Request     Browser faz novo GET            HTML fresco do servidor
+
+[12] index.html Load    Página carrega                  DOMContentLoaded dispara
+
+[13] Script Init        initApp() executada             loadData() sincroniza
+
+[14] Sync Data          loadPromotions()                Busca Supabase + localStorage
+
+[15] Merge Data         Mescla dados                    state.promocoes atualizado
+
+[16] Render             renderPromotions()              Renderiza lista
+
+[17] Display            Feed mostra promo               ✅ PROMOÇÃO VISÍVEL
+
+[18] UX                 Usuário feliz                   ✅ SUCESSO!
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                        DIFERENÇA TÉCNICA RESUMIDA
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  TIPO DE REDIRECT              CACHE DO BROWSER             RESULTADO       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  window.location.href =        URL: 'index.html'            ❌ USA CACHE    │
+│  'index.html'                  Cache: SIM                   ❌ FALHA        │
+│                                Result: Dados antigos                       │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  window.location.href =        URL: 'index.html?t=123'      ✅ IGNORA CACHE │
+│  'index.html?t=123'            Cache: NÃO                   ✅ SUCESSO      │
+│                                Result: Dados frescos                       │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  location.reload(true)         Força reload                 ✅ FUNCIONA     │
+│                                Cache: IGNORADO              ✅ MAIS LENTO   │
+│                                Result: Dados frescos                       │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                              RESUMO VISUAL
+═══════════════════════════════════════════════════════════════════════════════
+
+       ANTES                                DEPOIS
+
+   POST ────►              POST ────►
+    │                       │
+    ▼                       ▼
+   localStorage             localStorage
+    │                       │
+    ▼                       ▼
+   Supabase                Supabase
+    │                       │
+    ▼                       ▼
+   [SUCCESS]               [SUCCESS]
+    │                       │
+    ▼                       ▼
+index.html          index.html?t=123
+    │                       │
+    ▼                       ▼
+  Cache?                  Cache?
+    │                       │
+   YES ──► Cache Old       NO ──► Fresh Get
+    │                       │
+    ▼                       ▼
+  Empty                   Data ✅
+    │                       │
+    ▼                       ▼
+  ❌ FAIL                  ✅ SUCCESS
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Documento criado: 27 de Dezembro de 2025
+Para visualizar melhor: Abra em editor com monospace font (Courier, Consolas)
+
+═══════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Perfil - PromoCity</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="app-header">
+         <div class="container header-content">
+             <div class="brand-logo">
+                 <span style="color: #0d6efd;">Pro</span><span style="color: #f59e0b;">mo</span><span
+                     style="color: #198754;">Ci</span><span style="color: #dc3545;">ty</span>
+             </div>
+             <h2 style="font-size: 1.2rem; font-weight: 700; flex: 1; text-align: center;">Perfil</h2>
+             <div style="position: relative;">
+                 <button onclick="abrirMenuEdicao()" class="btn-icon" title="Editar" style="font-size: 1.5rem; cursor: pointer; padding: 4px; background: none; border: none;">
+                     <i class='bx bx-dots-vertical-rounded'></i>
+                 </button>
+                 <div id="menuEdicao" style="display: none; position: absolute; top: 40px; right: 0; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000;">
+                     <button onclick="abrirModalEdicao()" style="width: 100%; text-align: left; padding: 12px 16px; border: none; background: none; cursor: pointer; color: #334155; font-weight: 500;">
+                         <i class='bx bx-edit-alt'></i> Editar Informações
+                     </button>
+                 </div>
+             </div>
+             <a href="suporte.html" class="btn-icon" title="Suporte" style="font-size: 1.5rem; cursor: pointer; padding: 4px;">
+                 <i class='bx bx-question-mark'></i>
+             </a>
+         </div>
+     </header>
+
+    <!-- MODAL DE EDIÇÃO -->
+    <div id="modalEdicao" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
+         <div style="background: white; border-radius: 12px; padding: 24px; max-width: 400px; width: 90%; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+             <h3 style="margin: 0 0 20px 0; font-size: 1.2rem; font-weight: 700;">Editar Informações</h3>
+             
+             <div style="margin-bottom: 16px;">
+                 <label style="display: block; font-weight: 600; margin-bottom: 6px; color: #334155; font-size: 0.9rem;">Telefone WhatsApp</label>
+                 <input type="tel" id="editTelefone" placeholder="(11) 99999-9999" style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+             </div>
+
+             <div style="margin-bottom: 16px;">
+                 <label style="display: block; font-weight: 600; margin-bottom: 6px; color: #334155; font-size: 0.9rem;">Horário de Funcionamento</label>
+                 <input type="text" id="editHorario" placeholder="09h às 18h" style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+             </div>
+
+             <div style="display: flex; gap: 12px;">
+                 <button onclick="fecharModalEdicao()" style="flex: 1; padding: 10px; border: 1px solid #cbd5e1; background: white; color: #475569; border-radius: 6px; font-weight: 600; cursor: pointer;">Cancelar</button>
+                 <button onclick="salvarEdicoes()" style="flex: 1; padding: 10px; background: #0d6efd; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Salvar</button>
+             </div>
+         </div>
+     </div>
+
+    <main class="container" id="perfilContainer">
+        <div id="semLojaMsg" style="padding: 40px 20px; text-align: center;">
+            <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #fbbf24, #f59e0b); margin: 0 auto 24px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                <i class='bx bxs-store'></i>
+            </div>
+            <h3 style="font-weight: 700; margin-bottom: 8px;">Nenhuma loja cadastrada</h3>
+            <p style="color: var(--text-muted); margin-bottom: 24px;">Você ainda não tem uma loja. Crie uma agora!</p>
+            <div style="display: flex; gap: 12px; flex-direction: column;">
+                <a href="cadastro.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #0d6efd, #0099ff); color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                    <i class='bx bxs-store'></i> Criar Minha Loja
+                </a>
+                <a href="login-loja.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #e2e8f0; color: #334155; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                    <i class='bx bxs-lock-open'></i> Acessar Loja Existente
+                </a>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 16px;">
+                <a href="index.html" style="color: var(--primary); text-decoration: none;">Explorar outras lojas →</a>
+            </p>
+        </div>
+
+        <div id="lojaPerfilContent" style="display: none;">
+            <!-- Será preenchido por JavaScript -->
+        </div>
+    </main>
+
+    <!-- MENU DE NAVEGAÇÃO INFERIOR -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item" title="Início" id="navHome">
+            <i class='bx bxs-home'></i>
+            <span>Início</span>
+        </a>
+        <a href="explorar.html" class="nav-item" title="Explorar" id="navExplore">
+            <i class='bx bxs-compass'></i>
+            <span>Explorar</span>
+        </a>
+        <a href="favoritos.html" class="nav-item" title="Favoritos" id="navFav">
+            <i class='bx bxs-heart'></i>
+            <span>Favoritos</span>
+        </a>
+        <a href="perfil.html" class="nav-item active" title="Minha Loja" id="navProfile">
+            <i class='bx bxs-store'></i>
+            <span>Loja</span>
+        </a>
+    </nav>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4"></script>
+    <script defer src="js/supabase-config.js"></script>
+    <script defer src="js/lojas-supabase.js"></script>
+    <script defer src="js/script.js"></script>
+    <script>
+         // Aguardar carregamento do CSS antes de manipular DOM
+         window.addEventListener('load', async function() {
+            const semLojaMsg = document.getElementById('semLojaMsg');
+            const lojaPerfilContent = document.getElementById('lojaPerfilContent');
+
+            let lojaLogada = null;
+
+            try {
+                // FIX #2: Usar função com fallback para múltiplos dispositivos
+                lojaLogada = await obterMinhaLojaComFallback();
+                
+                // Se conseguiu carregar, salva no localStorage para fallback offline
+                if (lojaLogada) {
+                    localStorage.setItem('lojaLogada', JSON.stringify(lojaLogada));
+                }
+            } catch (error) {
+                // Em caso de erro, tenta localStorage
+                lojaLogada = JSON.parse(localStorage.getItem('lojaLogada'));
+            }
+
+            if (!lojaLogada) {
+                // Nenhuma loja cadastrada
+                semLojaMsg.style.display = 'block';
+                lojaPerfilContent.style.display = 'none';
+            } else {
+                // Garantir que tem todos os campos necessários
+                lojaLogada.nome = lojaLogada.nome || lojaLogada.nomeLojaFallback || 'Minha Loja';
+                lojaLogada.email = lojaLogada.email || 'email@loja.com';
+                lojaLogada.telefone = lojaLogada.telefone || '5542999999999';
+                lojaLogada.categoria = lojaLogada.categoria || 'alimentacao';
+                lojaLogada.descricao = lojaLogada.descricao || 'Bem-vindo à nossa loja';
+                lojaLogada.horario = lojaLogada.horario || '09h às 18h';
+                lojaLogada.capa = lojaLogada.capa || 'https://via.placeholder.com/800x180/0d6efd/ffffff?text=Capa';
+                lojaLogada.logo = lojaLogada.logo || 'https://via.placeholder.com/90x90/0d6efd/ffffff?text=Logo';
+                lojaLogada.views = lojaLogada.views || 0;
+                lojaLogada.dataCadastro = lojaLogada.dataCadastro || new Date().toISOString().split('T')[0];
+                lojaLogada.plano = lojaLogada.plano || 'free';
+
+                console.log('✅ Loja carregada:', lojaLogada);
+
+                // Mostrar perfil da loja
+                semLojaMsg.style.display = 'none';
+                lojaPerfilContent.style.display = 'block';
+
+                lojaPerfilContent.innerHTML = `
+                    <div style="padding: 20px 0;">
+                        <div style="position: relative; margin-bottom: 60px;">
+                            <img src="${lojaLogada.capa}" alt="Capa" style="width: 100%; height: 180px; object-fit: cover; border-radius: 12px;" onerror="this.src='https://via.placeholder.com/800x180/0d6efd/ffffff?text=Capa'">
+                            <div style="position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%); width: 90px; height: 90px; border-radius: 50%; border: 4px solid white; background: white; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                                <img src="${lojaLogada.logo}" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='https://via.placeholder.com/90x90/0d6efd/ffffff?text=Logo'">
+                            </div>
+                        </div>
+
+                        <div style="text-align: center; padding: 50px 20px 20px;">
+                            <h1 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 4px;">${lojaLogada.nome || 'Minha Loja'}</h1>
+                            <span style="display: inline-block; background: #e0f2fe; color: #0369a1; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;">
+                                ${formatCategoryName(lojaLogada.categoria || 'alimentacao')}
+                            </span>
+                            <p style="color: var(--text-muted); margin-bottom: 16px;">${lojaLogada.descricao || 'Bem-vindo à nossa loja'}</p>
+
+                            <div style="display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;">
+                                 ${lojaLogada.link_loja ? `
+                                     <a href="${lojaLogada.link_loja}" target="_blank" style="display: inline-flex; align-items: center; gap: 8px; background: #0d6efd; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; flex: 1; min-width: 150px; justify-content: center;">
+                                         <i class='bx bxs-store'></i> Ver Loja
+                                     </a>
+                                 ` : ''}
+                                 <button onclick="irParaPostarStory()" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #ff6b6b, #ee5a6f); color: white; padding: 10px 20px; border-radius: 8px; border: none; text-decoration: none; font-weight: 600; flex: 1; min-width: 150px; justify-content: center; cursor: pointer;">
+                                     <i class='bx bxs-camera'></i> Postar Story
+                                 </button>
+                                 <button onclick="irParaPostarPromo()" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: white; padding: 10px 20px; border-radius: 8px; border: none; text-decoration: none; font-weight: 600; flex: 1; min-width: 150px; justify-content: center; cursor: pointer;">
+                                     <i class='bx bxs-hot'></i> Promoção
+                                 </button>
+                                 <a href="${(() => {
+                                       let phone = lojaLogada.telefone || '';
+                                       let clean = phone.replace(/\D/g, '');
+                                       if (!clean.startsWith('55')) {
+                                           clean = '55' + clean;
+                                       }
+                                       return 'https://wa.me/' + clean;
+                                   })()}" target="_blank" style="display: inline-flex; align-items: center; gap: 8px; background: #25D366; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; flex: 1; min-width: 150px; justify-content: center;">
+                                     <i class='bx bxl-whatsapp'></i> WhatsApp
+                                 </a>
+                             </div>
+                             
+                             <div style="background: #f0f9ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+                                 <input type="url" id="linkLojaEdit" placeholder="https://sua-loja.com" value="${lojaLogada.link_loja || ''}" style="flex: 1; padding: 8px 12px; border: 1px solid #93c5fd; border-radius: 6px; font-size: 0.9rem;">
+                                 <button onclick="atualizarLinkLoja()" style="padding: 8px 16px; background: #0d6efd; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; white-space: nowrap;">Salvar</button>
+                             </div>
+
+                            <button onclick="irParaDeletarPublicacoes()" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: #e2e8f0; color: #475569; padding: 10px 20px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; margin-bottom: 24px;">
+                                <i class='bx bx-trash'></i> Excluir Publicações
+                            </button>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+                                <div class="info-card">
+                                    <i class='bx bxs-time info-icon'></i>
+                                    <span class="info-label">Horário</span>
+                                    <span class="info-value" style="font-size: 0.8rem;">${lojaLogada.horario}</span>
+                                </div>
+                                <div class="info-card">
+                                    <i class='bx bxs-map info-icon'></i>
+                                    <span class="info-label">Endereço</span>
+                                    <span class="info-value" style="font-size: 0.75rem;">Ver Local</span>
+                                </div>
+                                <div class="info-card">
+                                     <i class='bx bxs-phone info-icon'></i>
+                                     <span class="info-label">Telefone</span>
+                                     <span class="info-value" style="font-size: 0.8rem;">${lojaLogada.telefone}</span>
+                                 </div>
+                            </div>
+
+
+
+                            <button onclick="sairLoja()" style="width: 100%; margin-top: 20px; padding: 12px; background: #dc3545; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                                <i class='bx bx-log-out'></i> Sair da Conta
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+
+        function formatCategoryName(slug) {
+            const categories = {
+                'alimentacao': 'Alimentação',
+                'moda': 'Moda',
+                'servicos': 'Serviços',
+                'tecnologia': 'Tecnologia'
+            };
+            return categories[slug] || slug;
+        }
+
+        function irParaPostarStory() {
+            window.location.href = 'stories-loja.html';
+        }
+
+        function irParaPostarPromo() {
+            window.location.href = 'promocoes-loja.html';
+        }
+
+        function irParaDeletarPublicacoes() {
+            window.location.href = 'deletar-publicacoes.html';
+        }
+
+        async function atualizarLinkLoja() {
+            try {
+                const linkInput = document.getElementById('linkLojaEdit');
+                const novoLink = linkInput.value.trim();
+                
+                // Validar URL se não vazio
+                if (novoLink && !novoLink.startsWith('https://')) {
+                    alert('❌ O link deve começar com https://');
+                    return;
+                }
+
+                // Obter usuário logado
+                const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+                if (userError || !user) {
+                    alert('❌ Você precisa estar logado');
+                    return;
+                }
+
+                // Buscar loja
+                const { data: loja, error: lojaError } = await supabaseClient
+                    .from('comercios')
+                    .select('id')
+                    .eq('user_id', user.id)
+                    .single();
+
+                if (lojaError || !loja) {
+                    alert('❌ Loja não encontrada');
+                    return;
+                }
+
+                // Atualizar link da loja
+                const { data, error } = await supabaseClient
+                    .from('comercios')
+                    .update({ link_loja: novoLink || null })
+                    .eq('id', loja.id)
+                    .select();
+
+                if (error) throw error;
+
+                // Atualizar localStorage
+                const lojaAtualizada = data[0];
+                let lojaLogada = JSON.parse(localStorage.getItem('lojaLogada'));
+                lojaLogada.link_loja = lojaAtualizada.link_loja;
+                localStorage.setItem('lojaLogada', JSON.stringify(lojaLogada));
+
+                alert('✅ Link da loja atualizado com sucesso!');
+                location.reload();
+            } catch (error) {
+                console.error('Erro ao atualizar link:', error);
+                alert('❌ Erro ao atualizar link: ' + error.message);
+            }
+        }
+
+        async function sairLoja() {
+             if (confirm('Deseja sair da sua conta de loja?')) {
+                 try {
+                     // Fazer logout no Supabase
+                     await fazerLogoutLoja();
+                     // Redirecionar para home
+                     window.location.href = 'index.html';
+                 } catch (error) {
+                     console.error('Erro ao sair:', error);
+                     // Mesmo com erro, sair da página
+                     localStorage.removeItem('lojaLogada');
+                     window.location.href = 'index.html';
+                 }
+             }
+         }
+
+         function abrirMenuEdicao() {
+             const menu = document.getElementById('menuEdicao');
+             menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+         }
+
+         function abrirModalEdicao() {
+             document.getElementById('menuEdicao').style.display = 'none';
+             const lojaLogada = JSON.parse(localStorage.getItem('lojaLogada'));
+             
+             document.getElementById('editTelefone').value = lojaLogada?.telefone || '';
+             document.getElementById('editHorario').value = lojaLogada?.horario || '';
+             
+             document.getElementById('modalEdicao').style.display = 'flex';
+         }
+
+         function fecharModalEdicao() {
+             document.getElementById('modalEdicao').style.display = 'none';
+         }
+
+         async function salvarEdicoes() {
+             try {
+                 const telefone = document.getElementById('editTelefone').value.trim();
+                 const horario = document.getElementById('editHorario').value.trim();
+
+                 // Validações
+                 if (!telefone) {
+                     alert('❌ Por favor, insira um número de telefone');
+                     return;
+                 }
+                 if (!horario) {
+                     alert('❌ Por favor, insira o horário');
+                     return;
+                 }
+
+                 // Obter ID da loja do localStorage (já está logado se chegou aqui)
+                 let lojaLogada = JSON.parse(localStorage.getItem('lojaLogada'));
+                 if (!lojaLogada || !lojaLogada.id) {
+                     alert('❌ Loja não encontrada. Por favor, faça login novamente.');
+                     return;
+                 }
+
+                 const lojaId = lojaLogada.id;
+
+                 // Atualizar dados no Supabase (apenas campos que existem: telefone e horario)
+                 const { data, error } = await supabaseClient
+                     .from('comercios')
+                     .update({ 
+                         telefone: telefone,
+                         horario: horario
+                     })
+                     .eq('id', lojaId)
+                     .select();
+
+                 if (error) throw error;
+
+                 // Atualizar localStorage com dados atualizados
+                 const lojaAtualizada = data[0];
+                 lojaLogada.telefone = lojaAtualizada.telefone;
+                 lojaLogada.horario = lojaAtualizada.horario;
+                 localStorage.setItem('lojaLogada', JSON.stringify(lojaLogada));
+
+                 alert('✅ Informações salvas com sucesso!');
+                 fecharModalEdicao();
+                 location.reload();
+             } catch (error) {
+                 console.error('Erro ao salvar:', error);
+                 alert('❌ Erro ao salvar: ' + error.message);
+             }
+         }
+
+         // Fechar modal ao clicar fora
+         document.addEventListener('click', function(event) {
+             const modal = document.getElementById('modalEdicao');
+             const menu = document.getElementById('menuEdicao');
+             if (modal && event.target === modal) {
+                 fecharModalEdicao();
+             }
+             if (menu && !event.target.closest('[onclick*="abrirMenu"]')) {
+                 menu.style.display = 'none';
+             }
+         });
+        </script>
+        </body>
+        
+        </html>

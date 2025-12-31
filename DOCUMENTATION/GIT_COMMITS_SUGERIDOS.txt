@@ -1,0 +1,311 @@
+════════════════════════════════════════════════════════════════════════════
+  GIT COMMITS SUGERIDOS - HISTÓRICO DE MUDANÇAS
+════════════════════════════════════════════════════════════════════════════
+
+COMMIT 1: Normalizar identificadores de loja em filtros
+─────────────────────────────────────────────────────────────────────────────
+Título: fix(profile): normalize loja_id to integer in filters
+
+Descrição:
+  Normaliza todos os identificadores de loja para inteiro antes de comparação.
+  Evita bugs de comparação string vs número.
+  
+  Mudanças:
+  - getActiveHotOffers(): parseInt(p.loja_id || p.commerceId)
+  - getWeekOffers(): parseInt(p.loja_id || p.commerceId)
+  - getActiveStories(): parseInt(s.loja_id || s.commerceId)
+  - renderPromoCard(): parseInt(lojaId) para buscar story
+  
+  Impacto: Promoções agora vinculam corretamente ao perfil da loja
+
+Arquivos: js/profile-publications.js
+Linhas: 106, 142, 180, 250
+
+Tipo: fix
+Escopo: profile-publications
+Quebra compatibilidade: não
+
+
+COMMIT 2: Suportar múltiplos formatos de data em filtros
+─────────────────────────────────────────────────────────────────────────────
+Título: fix(profile): support data_termino and dataTermino formats
+
+Descrição:
+  Adiciona suporte para ambos os formatos de data:
+  - data_termino (Supabase)
+  - dataTermino (localStorage)
+  
+  Mudanças:
+  - getActiveHotOffers(): dataTermino = p.data_termino || p.dataTermino
+  - getWeekOffers(): dataTermino = p.data_termino || p.dataTermino
+  
+  Impacto: Filtro de expiração funciona com dados de múltiplas fontes
+
+Arquivos: js/profile-publications.js
+Linhas: 113-114, 147-148
+
+Tipo: fix
+Escopo: profile-publications
+Quebra compatibilidade: não
+
+
+COMMIT 3: Implementar fallback de imagem em cards de promoção
+─────────────────────────────────────────────────────────────────────────────
+Título: fix(profile): add image placeholder fallback for promotion cards
+
+Descrição:
+  Garantir que cards nunca exibem imagem quebrada.
+  Se imagem_url estiver vazia ou inválida, usar placeholder.
+  
+  Mudanças:
+  - renderPromoCard(): imagemFinal com validação e fallback
+  - Normalizar parseFloat para preços
+  
+  Impacto: Interface sempre estável, sem broken images
+
+Arquivos: js/profile-publications.js
+Linhas: 257-266, 272
+
+Tipo: fix
+Escopo: profile-publications
+Quebra compatibilidade: não
+
+
+COMMIT 4: Melhorar sincronização de Storage
+─────────────────────────────────────────────────────────────────────────────
+Título: feat(profile): improve storage synchronization
+
+Descrição:
+  Melhorar função syncStorageWithDatabase para detectar múltiplos
+  formatos de URL e ignorar pastas do storage.
+  
+  Mudanças:
+  - Detectar URLs em formato relativo e absoluto
+  - Ignorar pastas do storage (file.id === '')
+  - Logging detalhado de arquivos deletados
+  
+  Impacto: Storage sincronizado corretamente, zero arquivos órfãos
+
+Arquivos: js/profile-publications.js
+Linhas: 352-433
+
+Tipo: feat
+Escopo: storage-sync
+Quebra compatibilidade: não
+
+
+COMMIT 5: Robustecer Realtime Listener com sincronização de dados
+─────────────────────────────────────────────────────────────────────────────
+Título: feat(profile): improve realtime listener with data sync
+
+Descrição:
+  Refatorar setupProfileRealtimeListener para sincronizar dados
+  do Supabase após mudança, evitando duplicatas.
+  
+  Mudanças:
+  - Sincronizar dados do Supabase após INSERT/UPDATE/DELETE
+  - Limpar dados antigos da loja antes de adicionar novos
+  - Renderizar todas as seções (quentes, semana, stories)
+  - Callback de status do listener
+  
+  Impacto: Realtime sem duplicatas, perfil sempre sincronizado
+
+Arquivos: js/profile-publications.js
+Linhas: 440-516
+
+Tipo: feat
+Escopo: realtime-listener
+Quebra compatibilidade: não
+
+
+COMMIT 6: Adicionar função auxiliar calculateDiscount
+─────────────────────────────────────────────────────────────────────────────
+Título: refactor(profile): add calculateDiscount helper
+
+Descrição:
+  Adicionar função auxiliar calculateDiscount como fallback
+  se função global não estiver disponível.
+  
+  Mudanças:
+  - Nova função calculateDiscount com validação
+  - Edge cases: preço 0, promocional >= original
+  
+  Impacto: Renderização de cards sem erro mesmo sem função global
+
+Arquivos: js/profile-publications.js
+Linhas: 328-334
+
+Tipo: refactor
+Escopo: profile-publications
+Quebra compatibilidade: não
+
+
+COMMIT 7: Importar data-validation.js em comercio.html
+─────────────────────────────────────────────────────────────────────────────
+Título: fix(comercio): import data-validation for proper cleanup
+
+Descrição:
+  Importar data-validation.js antes de script.js para garantir
+  que funções de validação estão disponíveis.
+  
+  Mudanças:
+  - Adicionar <script src="js/data-validation.js"></script>
+  
+  Impacto: Funções validateAndCleanPromotions disponíveis
+
+Arquivos: comercio.html
+Linhas: 52
+
+Tipo: fix
+Escopo: comercio
+Quebra compatibilidade: não
+
+
+COMMIT 8: Normalizar lojaPerfilId em comercio.html
+─────────────────────────────────────────────────────────────────────────────
+Título: fix(comercio): normalize lojaPerfilId to integer
+
+Descrição:
+  Normalizar ID da loja para inteiro logo após obter da URL.
+  Garantir comparações com tipos consistentes.
+  
+  Mudanças:
+  - lojaPerfilId = parseInt(lojaPerfilId);
+  
+  Impacto: Comparações sempre com inteiros
+
+Arquivos: comercio.html
+Linhas: 72-73
+
+Tipo: fix
+Escopo: comercio
+Quebra compatibilidade: não
+
+
+COMMIT 9: Adicionar loja_id ao registrar promoção
+─────────────────────────────────────────────────────────────────────────────
+Título: fix(promocoes-loja): include loja_id in promotion record
+
+Descrição:
+  Adicionar loja_id ao registrar promoção no Supabase.
+  Campo obrigatório para filtrar promoções por loja.
+  
+  Mudanças:
+  - recordPromo.loja_id = parseInt(commerceId);
+  
+  Impacto: Promoções vinculadas corretamente à loja no banco
+
+Arquivos: promocoes-loja.html
+Linhas: 707
+
+Tipo: fix
+Escopo: promocoes-loja
+Quebra compatibilidade: não
+
+
+════════════════════════════════════════════════════════════════════════════
+
+COMMIT CONSOLIDADO (OPCIONAL)
+─────────────────────────────────────────────────────────────────────────────
+
+Se preferir um único commit consolidado:
+
+Título: feat(profile): complete overhaul of loja profile and promotions display
+
+Descrição:
+  Correção completa da exibição de promoções no perfil da loja.
+  
+  - Normalizar identificadores de loja para inteiro
+  - Suportar múltiplos formatos de data
+  - Implementar fallback de imagem em cards
+  - Melhorar sincronização de Storage
+  - Robustecer Realtime Listener com sincronização
+  - Adicionar função auxiliar calculateDiscount
+  - Importar data-validation.js
+  - Normalizar lojaPerfilId
+  - Adicionar loja_id ao registrar promoção
+  
+  Arquivos: 3
+  Mudanças: ~150 linhas
+  Impacto: Funcionalidade 100% operacional
+
+Arquivos: 
+  - js/profile-publications.js
+  - comercio.html
+  - promocoes-loja.html
+
+Tipo: feat
+Escopo: profile-loja
+Quebra compatibilidade: não
+
+
+════════════════════════════════════════════════════════════════════════════
+
+COMO FAZER OS COMMITS
+─────────────────────────────────────────────────────────────────────────────
+
+Via CLI:
+
+1. Verificar status
+   git status
+
+2. Adicionar arquivos (individual)
+   git add js/profile-publications.js
+   git add comercio.html
+   git add promocoes-loja.html
+
+3. Fazer commit
+   git commit -m "fix(profile): normalize loja_id to integer in filters"
+   git commit -m "fix(profile): support data_termino and dataTermino formats"
+   ... (repetir para cada mudança)
+
+Ou fazer commit consolidado:
+   git commit -m "feat(profile): complete overhaul of loja profile display"
+
+4. Push
+   git push origin main
+
+
+════════════════════════════════════════════════════════════════════════════
+
+PADRÃO DE COMMITS USADO
+─────────────────────────────────────────────────────────────────────────────
+
+Formato: <tipo>(<escopo>): <descrição curta>
+
+Tipos:
+  feat:     Nova funcionalidade
+  fix:      Correção de bug
+  refactor: Refatoração de código existente
+  docs:     Documentação
+  style:    Formatação
+  test:     Testes
+  chore:    Tarefas de manutenção
+
+Escopos:
+  profile:                  Geral do perfil
+  profile-publications:     Especificamente arquivo profile-publications.js
+  comercio:                 Página comercio.html
+  promocoes-loja:           Página promocoes-loja.html
+  storage-sync:             Sincronização de storage
+  realtime-listener:        Listener em tempo real
+
+
+════════════════════════════════════════════════════════════════════════════
+
+VERIFICAR COMMITS
+─────────────────────────────────────────────────────────────────────────────
+
+Ver histórico:
+  git log --oneline -10
+
+Ver diff de um commit:
+  git show <commit_hash>
+
+Ver todos os commits deste branch:
+  git log --graph --oneline --all
+
+
+════════════════════════════════════════════════════════════════════════════
+Data: 23 de Dezembro de 2025
+════════════════════════════════════════════════════════════════════════════

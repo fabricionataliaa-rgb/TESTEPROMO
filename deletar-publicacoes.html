@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deletar Publicações - PromoCity</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        .container-main {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            color: var(--text-main);
+            margin: 0 0 8px;
+        }
+
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            gap: 16px;
+            transition: 0.3s;
+        }
+
+        .item-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .item-image {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #f0f1f3;
+        }
+
+        .item-content {
+            flex: 1;
+        }
+
+        .item-title {
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 8px;
+            font-size: 1rem;
+        }
+
+        .item-meta {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 4px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-story {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .badge-promo {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-expired {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-delete:hover {
+            background: #fecaca;
+        }
+
+        .btn-back {
+            background: white;
+            color: var(--primary);
+            border: 1px solid #e2e8f0;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-back:hover {
+            background: #f9fafb;
+        }
+
+        .alert {
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .alert.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .alert.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .alert.warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .alert-icon {
+            font-size: 1.2rem;
+            margin-top: 2px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 12px;
+        }
+
+        .modal-body {
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .btn-cancel {
+            background: #f0f1f3;
+            color: var(--text-main);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .btn-cancel:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-confirm-delete {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-confirm-delete:hover {
+            background: #b91c1c;
+        }
+
+        .btn-confirm-delete:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .filter-bar {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .filter-btn {
+            padding: 6px 12px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            transition: 0.3s;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        @media (max-width: 600px) {
+            .item-card {
+                flex-direction: column;
+            }
+
+            .item-image {
+                width: 100%;
+                height: 200px;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .filter-bar {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="container header-content">
+            <a href="perfil.html" style="color: var(--primary); font-size: 1.5rem; text-decoration: none;">
+                <i class='bx bx-arrow-back'></i>
+            </a>
+            <h2 style="font-size: 1.2rem; font-weight: 700; flex: 1; text-align: center;">Excluir Publicações</h2>
+            <div style="width: 40px;"></div>
+        </div>
+    </header>
+
+    <main class="container container-main">
+        <div id="alertContainer"></div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="mudarAba('stories')">
+                <i class='bx bxs-image'></i> Stories
+            </button>
+            <button class="tab-btn" onclick="mudarAba('promocoes')">
+                <i class='bx bxs-hot'></i> Promoções
+            </button>
+        </div>
+
+        <!-- Aba Stories -->
+        <div class="tab-content active" id="stories-tab">
+            <div class="filter-bar">
+                <span style="font-weight: 600; color: var(--text-muted); font-size: 0.9rem;">Filtrar:</span>
+                <button class="filter-btn active" onclick="filtrarStories('todas')">Todas</button>
+                <button class="filter-btn" onclick="filtrarStories('ativas')">Ativas</button>
+                <button class="filter-btn" onclick="filtrarStories('expiradas')">Expiradas</button>
+            </div>
+            <div id="storiesList" class="items-list"></div>
+        </div>
+
+        <!-- Aba Promoções -->
+        <div class="tab-content" id="promocoes-tab">
+            <div class="filter-bar">
+                <span style="font-weight: 600; color: var(--text-muted); font-size: 0.9rem;">Filtrar:</span>
+                <button class="filter-btn active" onclick="filtrarPromocoes('todas')">Todas</button>
+                <button class="filter-btn" onclick="filtrarPromocoes('ativas')">Ativas</button>
+                <button class="filter-btn" onclick="filtrarPromocoes('expiradas')">Expiradas</button>
+            </div>
+            <div id="promocoesList" class="items-list"></div>
+        </div>
+    </main>
+
+    <!-- Modal de Confirmação -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class='bx bxs-trash' style="color: #dc2626; margin-right: 8px;"></i>
+                Excluir Publicação
+            </div>
+            <div class="modal-body">
+                <p>Tem certeza que deseja excluir esta publicação? Esta ação não pode ser desfeita.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+                <button class="btn-confirm-delete" id="confirmDeleteBtn" onclick="confirmarDelete()">
+                    <span class="loading-spinner" id="deleteSpinner"></span>
+                    <i class='bx bx-trash'></i>
+                    <span>Excluir</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MENU DE NAVEGAÇÃO INFERIOR -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item" title="Início">
+            <i class='bx bxs-home'></i>
+            <span>Início</span>
+        </a>
+        <a href="explorar.html" class="nav-item" title="Explorar">
+            <i class='bx bxs-compass'></i>
+            <span>Explorar</span>
+        </a>
+        <a href="favoritos.html" class="nav-item" title="Favoritos">
+            <i class='bx bxs-heart'></i>
+            <span>Favoritos</span>
+        </a>
+        <a href="perfil.html" class="nav-item" title="Perfil">
+            <i class='bx bxs-user-circle'></i>
+            <span>Perfil</span>
+        </a>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/storage-config.js"></script>
+    <script src="js/data-validation.js"></script>
+    <script src="js/init-loja.js"></script>
+
+    <script>
+        let stories = [];
+        let promocoes = [];
+        let currentFilter = 'todas';
+        let deleteItem = null;
+        let deleteType = null;
+
+        // Carregador
+        document.addEventListener('DOMContentLoaded', async () => {
+            const lojaLogada = JSON.parse(localStorage.getItem('lojaLogada'));
+
+            if (!lojaLogada) {
+                window.location.href = 'perfil.html';
+                return;
+            }
+
+            await carregarStories();
+            await carregarPromocoes();
+        });
+
+        async function carregarStories() {
+            try {
+                const lojaLogada = JSON.parse(localStorage.getItem('lojaLogada'));
+
+                console.log('📥 Carregando stories da loja:', lojaLogada.nome);
+
+                // Tentar carregar do Supabase
+                const { data, error } = await supabaseClient
+                    .from('stories')
+                    .select('*')
+                    .eq('loja_nome', lojaLogada.nome)
+                    .order('created_at', { ascending: false });
+
+                if (error) {
+                    console.warn('⚠️ Erro ao carregar stories:', error.message);
+                    if (error.message.includes('CORS') || error.message.includes('NetworkError')) {
+                        console.log('ℹ️ Erro de CORS detectado, usando localStorage');
+                    }
+                    stories = [];
+                } else if (data && data.length > 0) {
+                    console.log('✅ Stories carregadas do Supabase:', data.length);
+                    stories = data;
+                } else {
+                    console.log('ℹ️ Nenhuma story encontrada no Supabase');
+                    stories = [];
+                }
+                renderizarStories();
+            } catch (error) {
+                console.warn('⚠️ Erro ao carregar stories:', error?.message || error);
+                stories = [];
+                renderizarStories();
+            }
+        }
+
+        async function carregarPromocoes() {
+            try {
+                const lojaLogada = JSON.parse(localStorage.getItem('lojaLogada'));
+
+                console.log('📥 Carregando promoções da loja:', lojaLogada.nome);
+
+                // Tentar carregar do Supabase usando loja_nome ao invés de loja_id
+                const { data, error } = await supabaseClient
+                    .from('promocoes')
+                    .select('*')
+                    .eq('loja_nome', lojaLogada.nome)
+                    .order('created_at', { ascending: false });
+
+                if (error) {
+                    const errorMsg = error?.message || String(error);
+                    console.warn('⚠️ Erro ao carregar do Supabase:', errorMsg);
+
+                    // Detectar erros de CORS ou conexão
+                    if (errorMsg.includes('CORS') || errorMsg.includes('NetworkError') || errorMsg.includes('fetch')) {
+                        console.log('ℹ️ Erro de CORS/Conexão detectado, usando localStorage');
+                    }
+
+                    // Fallback para localStorage
+                    const promosLocal = JSON.parse(localStorage.getItem('promosLoja') || '[]');
+                    console.log('✅ Promoções carregadas do localStorage:', promosLocal.length);
+                    promocoes = promosLocal;
+                } else if (data && data.length > 0) {
+                    console.log('✅ Promoções carregadas do Supabase:', data.length);
+                    promocoes = data;
+                } else {
+                    console.log('ℹ️ Nenhuma promoção no Supabase, tentando localStorage');
+                    // Se vazio do Supabase, tenta localStorage
+                    const promosLocal = JSON.parse(localStorage.getItem('promosLoja') || '[]');
+                    console.log('✅ Promoções carregadas do localStorage:', promosLocal.length);
+                    promocoes = promosLocal;
+                }
+            } catch (error) {
+                console.warn('⚠️ Erro ao carregar promoções:', error?.message || error);
+                // Fallback para localStorage
+                try {
+                    const promosLocal = JSON.parse(localStorage.getItem('promosLoja') || '[]');
+                    console.log('✅ Promoções carregadas do localStorage (fallback):', promosLocal.length);
+                    promocoes = promosLocal;
+                } catch (e) {
+                    console.error('❌ Erro ao carregar promoções:', e);
+                    promocoes = [];
+                }
+            }
+            renderizarPromocoes();
+        }
+
+        function renderizarStories() {
+            const lista = document.getElementById('storiesList');
+
+            let storiesFiltered = stories;
+            const agora = new Date();
+
+            if (currentFilter === 'ativas') {
+                storiesFiltered = stories.filter(s => new Date(s.expires_at) > agora);
+            } else if (currentFilter === 'expiradas') {
+                storiesFiltered = stories.filter(s => new Date(s.expires_at) <= agora);
+            }
+
+            if (storiesFiltered.length === 0) {
+                lista.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <h3>Nenhuma story</h3>
+                        <p>Você ainda não criou nenhuma story ${currentFilter !== 'todas' ? 'nesta categoria' : ''}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            lista.innerHTML = storiesFiltered.map(story => {
+                const isExpired = new Date(story.expires_at) <= agora;
+                const dataCriacao = new Date(story.created_at).toLocaleDateString('pt-BR');
+
+                return `
+                    <div class="item-card">
+                        ${story.image_url ? `<img src="${story.image_url}" alt="Story" class="item-image" onerror="this.style.display='none'">` : ''}
+                        <div class="item-content">
+                            <p class="item-title">${story.caption ? story.caption.substring(0, 50) : 'Story sem legenda'}</p>
+                            <div class="item-meta">
+                                <span class="badge badge-story">Story</span>
+                                ${isExpired ? '<span class="badge badge-expired">Expirada</span>' : '<span style="color: #16a34a; font-weight: 600;">✓ Ativa</span>'}
+                            </div>
+                            <div class="item-meta">
+                                <i class='bx bx-calendar'></i>
+                                ${dataCriacao}
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn-delete" onclick="abrirDeleteModal('story', ${story.id})">
+                                <i class='bx bx-trash'></i>
+                                Excluir
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderizarPromocoes() {
+            const lista = document.getElementById('promocoesList');
+
+            let promosFiltered = promocoes;
+            const agora = new Date();
+
+            if (currentFilter === 'ativas') {
+                promosFiltered = promocoes.filter(p => new Date(p.data_termino || p.dataTermino) > agora);
+            } else if (currentFilter === 'expiradas') {
+                promosFiltered = promocoes.filter(p => new Date(p.data_termino || p.dataTermino) <= agora);
+            }
+
+            if (promosFiltered.length === 0) {
+                lista.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🎯</div>
+                        <h3>Nenhuma promoção</h3>
+                        <p>Você ainda não criou nenhuma promoção ${currentFilter !== 'todas' ? 'nesta categoria' : ''}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            lista.innerHTML = promosFiltered.map(promo => {
+                const isExpired = new Date(promo.data_termino || promo.dataTermino) <= agora;
+                const dataCriacao = new Date(promo.created_at || promo.dataCriacao).toLocaleDateString('pt-BR');
+                const dataTermino = new Date(promo.data_termino || promo.dataTermino).toLocaleDateString('pt-BR');
+                const precoOriginal = promo.preco_de || promo.precoOriginal;
+                const precoPromocional = promo.preco_por || promo.precoPromocional;
+                const percent = Math.round(((precoOriginal - precoPromocional) / precoOriginal) * 100);
+
+                return `
+                    <div class="item-card">
+                        ${promo.imagem_url || promo.imagem ? `<img src="${promo.imagem_url || promo.imagem}" alt="Promoção" class="item-image" onerror="this.style.display='none'">` : ''}
+                        <div class="item-content">
+                            <p class="item-title">${promo.titulo}</p>
+                            <div class="item-meta">
+                                <span class="badge badge-promo">Promoção</span>
+                                ${isExpired ? '<span class="badge badge-expired">Expirada</span>' : '<span style="color: #16a34a; font-weight: 600;">✓ Ativa</span>'}
+                            </div>
+                            <div class="item-meta">
+                                <i class='bx bx-money'></i>
+                                R$ ${precoOriginal?.toFixed(2)} → R$ ${precoPromocional?.toFixed(2)} (${percent}% OFF)
+                            </div>
+                            <div class="item-meta">
+                                <i class='bx bx-calendar'></i>
+                                Válida até ${dataTermino}
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn-delete" onclick="abrirDeleteModal('promo', ${promo.id})">
+                                <i class='bx bx-trash'></i>
+                                Excluir
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function mudarAba(aba) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(aba + '-tab').classList.add('active');
+            event.target.closest('.tab-btn').classList.add('active');
+
+            currentFilter = 'todas';
+            document.querySelectorAll('.filter-btn').forEach(el => el.classList.remove('active'));
+            document.querySelector('.filter-btn').classList.add('active');
+        }
+
+        function filtrarStories(filtro) {
+            currentFilter = filtro;
+            event.target.closest('.filter-bar').querySelectorAll('.filter-btn').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+            renderizarStories();
+        }
+
+        function filtrarPromocoes(filtro) {
+            currentFilter = filtro;
+            event.target.closest('.filter-bar').querySelectorAll('.filter-btn').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+            renderizarPromocoes();
+        }
+
+        function abrirDeleteModal(tipo, id) {
+            const lojaLogada = JSON.parse(localStorage.getItem('lojaLogada'));
+
+            // 🔒 PROTEÇÃO 1: Validar se item existe
+            const items = tipo === 'story' ? stories : promocoes;
+            const item = items.find(i => i.id === id);
+
+            if (!item) {
+                console.warn('⚠️ Item não encontrado:', { tipo, id });
+                mostrarAlerta('Item não encontrado', 'error');
+                return;
+            }
+
+            // 🔒 PROTEÇÃO 2: Validar se pertence à loja logada
+            const itemLojaName = item.loja_nome || item.lojaName || null;
+            if (itemLojaName !== lojaLogada.nome) {
+                console.warn('🚫 Tentativa de deletar item de outra loja:', {
+                    itemLoja: itemLojaName,
+                    userLoja: lojaLogada.nome,
+                    tipo,
+                    id
+                });
+                mostrarAlerta('Você só pode deletar suas próprias publicações', 'error');
+                return;
+            }
+
+            console.log('✅ Validação de propriedade OK:', { tipo, id, loja: lojaLogada.nome });
+
+            deleteType = tipo;
+            deleteItem = id;
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        function fecharModal() {
+            document.getElementById('deleteModal').classList.remove('active');
+            deleteItem = null;
+            deleteType = null;
+        }
+
+        async function confirmarDelete() {
+            const btn = document.getElementById('confirmDeleteBtn');
+            const spinner = document.getElementById('deleteSpinner');
+
+            btn.disabled = true;
+            spinner.style.display = 'block';
+
+            try {
+                const lojaLogada = JSON.parse(localStorage.getItem('lojaLogada'));
+
+                console.log('🗑️ Iniciando delete:', { deleteType, deleteItem, loja: lojaLogada.nome });
+
+                if (deleteType === 'story') {
+                    try {
+                        console.log('📭 Deletando story do Supabase:', deleteItem);
+                        
+                        // PASSO 1: Buscar URL da imagem ANTES de deletar
+                        const { data: storyData, error: selectError } = await supabaseClient
+                            .from('stories')
+                            .select('image_url')
+                            .eq('id', deleteItem)
+                            .single();
+                        
+                        if (selectError && selectError.code !== 'PGRST116') {
+                            throw selectError;
+                        }
+                        
+                        // PASSO 2: Deletar arquivo do Storage se existir
+                        if (storyData?.image_url) {
+                            try {
+                                const storagePath = STORAGE_CONFIG.extractStoragePath(storyData.image_url);
+                                if (storagePath) {
+                                    console.log('🗑️ Deletando arquivo do Storage:', storagePath);
+                                    const { error: deleteStorageError } = await supabaseClient.storage
+                                        .from('stories')
+                                        .remove([storagePath]);
+                                    
+                                    if (deleteStorageError) {
+                                        console.warn('⚠️ Aviso ao deletar do Storage:', deleteStorageError);
+                                    } else {
+                                        console.log('✅ Arquivo do Storage deletado');
+                                        // 🔒 VALIDAR se foi deletado com sucesso
+                                        const deletado = await validateStorageFileDeleted(storyData.image_url);
+                                        if (deletado) {
+                                            console.log('✅ Validação: arquivo realmente deletado');
+                                        } else {
+                                            console.warn('⚠️ Validação: arquivo ainda acessível');
+                                        }
+                                    }
+                                }
+                            } catch (storageError) {
+                                console.warn('⚠️ Erro ao processar delete do Storage:', storageError);
+                            }
+                        }
+                        
+                        // PASSO 3: Deletar registro da tabela
+                        const { error: deleteDbError } = await supabaseClient
+                            .from('stories')
+                            .delete()
+                            .eq('id', deleteItem);
+                        
+                        if (deleteDbError) throw deleteDbError;
+                        
+                        console.log('✅ Story deletada completamente (banco + storage)');
+
+                        // Remover do array local
+                        stories = stories.filter(s => s.id !== deleteItem);
+
+                        console.log('✅ DELETE STORY COMPLETO:', {
+                            tipo: deleteType,
+                            id: deleteItem,
+                            loja: lojaLogada.nome,
+                            timestamp: new Date().toISOString()
+                        });
+
+                        mostrarAlerta('✓ Story deletada com sucesso!', 'success');
+                    } catch (error) {
+                        console.error('❌ Erro ao deletar story:', error);
+                        throw error;
+                    }
+                } else if (deleteType === 'promo') {
+                    try {
+                        console.log('🔥 Deletando promoção do Supabase:', deleteItem);
+
+                        // PASSO 1: Buscar URL da imagem ANTES de deletar
+                        const { data: promoData, error: selectError } = await supabaseClient
+                            .from('promocoes')
+                            .select('imagem_url')
+                            .eq('id', deleteItem)
+                            .single();
+
+                        if (selectError && selectError.code !== 'PGRST116') {
+                            throw selectError;
+                        }
+
+                        // PASSO 2: Deletar arquivo do Storage se existir
+                        if (promoData?.imagem_url) {
+                            try {
+                                const storagePath = STORAGE_CONFIG.extractStoragePath(promoData.imagem_url);
+                                if (storagePath) {
+                                    console.log('🗑️ Deletando arquivo de promoção do Storage:', storagePath);
+                                    const { error: deleteStorageError } = await supabaseClient.storage
+                                        .from('promocoes')
+                                        .remove([storagePath]);
+
+                                    if (deleteStorageError) {
+                                        console.warn('⚠️ Aviso ao deletar do Storage:', deleteStorageError);
+                                    } else {
+                                        console.log('✅ Arquivo de promoção do Storage deletado');
+                                        // 🔒 VALIDAR se foi deletado com sucesso
+                                        const deletado = await validateStorageFileDeleted(promoData.imagem_url);
+                                        if (deletado) {
+                                            console.log('✅ Validação: arquivo realmente deletado');
+                                        } else {
+                                            console.warn('⚠️ Validação: arquivo ainda acessível');
+                                        }
+                                    }
+                                }
+                            } catch (storageError) {
+                                console.warn('⚠️ Erro ao processar delete do Storage:', storageError);
+                            }
+                        }
+
+                        // PASSO 3: Deletar registro da tabela
+                        const { error: deleteDbError } = await supabaseClient
+                            .from('promocoes')
+                            .delete()
+                            .eq('id', deleteItem);
+
+                        if (deleteDbError) throw deleteDbError;
+
+                        console.log('✅ Promoção deletada completamente (banco + storage)');
+
+                        // Remover do array local
+                        promocoes = promocoes.filter(p => p.id !== deleteItem);
+
+                        // Atualizar localStorage também
+                        const promosLocal = JSON.parse(localStorage.getItem('promosLoja') || '[]');
+                        const novasPromos = promosLocal.filter(p => p.id !== deleteItem);
+                        localStorage.setItem('promosLoja', JSON.stringify(novasPromos));
+                        console.log('✅ localStorage sincronizado');
+
+                        console.log('✅ DELETE PROMO COMPLETO:', {
+                            tipo: deleteType,
+                            id: deleteItem,
+                            loja: lojaLogada.nome,
+                            timestamp: new Date().toISOString()
+                        });
+
+                        mostrarAlerta('✓ Promoção deletada com sucesso!', 'success');
+                    } catch (error) {
+                        console.error('❌ Erro ao deletar promoção:', error);
+                        throw error;
+                    }
+                }
+
+                fecharModal();
+
+                // Esperar 500ms e renderizar de novo
+                setTimeout(() => {
+                    if (deleteType === 'story') {
+                        renderizarStories();
+                    } else {
+                        renderizarPromocoes();
+                    }
+                }, 500);
+
+            } catch (error) {
+                console.error('❌ Erro ao deletar:', error);
+                mostrarAlerta('❌ Erro: ' + (error.message || 'Não foi possível deletar'), 'error');
+            } finally {
+                btn.disabled = false;
+                spinner.style.display = 'none';
+
+                // 🔒 PROTEÇÃO 4: Timeout de segurança (máx 30 segundos)
+                setTimeout(() => {
+                    if (btn.disabled === true) {
+                        console.warn('⚠️ Operação travou, desbloqueando manualmente');
+                        btn.disabled = false;
+                        spinner.style.display = 'none';
+                    }
+                }, 30000);
+            }
+        }
+
+        function mostrarAlerta(mensagem, tipo = 'success') {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert ${tipo}`;
+
+            const icons = {
+                success: 'bxs-check-circle',
+                error: 'bxs-x-circle',
+                warning: 'bxs-info-circle'
+            };
+
+            alert.innerHTML = `
+                <i class='bx ${icons[tipo]} alert-icon'></i>
+                <div>${mensagem}</div>
+            `;
+
+            container.innerHTML = '';
+            container.appendChild(alert);
+
+            if (tipo !== 'error') {
+                setTimeout(() => alert.remove(), 5000);
+            }
+        }
+
+        // Fechar modal ao clicar fora
+        document.getElementById('deleteModal').addEventListener('click', (e) => {
+            if (e.target.id === 'deleteModal') {
+                fecharModal();
+            }
+        });
+    </script>
+</body>
+
+</html>

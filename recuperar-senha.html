@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Senha - PromoCity</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        .login-container {
+            max-width: 450px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #0d6efd, #0099ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #0d6efd, #0099ff);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            margin-top: 24px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(13, 110, 253, 0.3);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 24px 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e2e8f0;
+            z-index: 0;
+        }
+
+        .divider {
+            position: relative;
+            z-index: 1;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .link-cadastro {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .link-cadastro a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .link-cadastro a:hover {
+            text-decoration: underline;
+        }
+
+        .erro-msg {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+            border-left: 4px solid #c33;
+        }
+
+        .sucesso-msg {
+            background: #efe;
+            color: #3c3;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+            border-left: 4px solid #3c3;
+        }
+
+        .loading {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <main class="login-container">
+        <div class="login-header">
+            <h1>🔐 Recuperar Senha</h1>
+            <p>Digite seu email para receber um link de reset</p>
+        </div>
+
+        <div id="erroMsg" class="erro-msg"></div>
+        <div id="sucessoMsg" class="sucesso-msg"></div>
+
+        <form id="formRecuperarSenha">
+            <div class="form-group">
+                <label for="email">Email da sua loja</label>
+                <input type="email" id="email" name="email" placeholder="seu@email.com" required>
+            </div>
+
+            <button type="submit" class="btn-login" id="btnRecuperar">
+                <i class='bx bxs-envelope'></i>
+                <span id="btnTexto">Enviar link de reset</span>
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 16px; font-size: 0.9rem;">
+            <a href="auth.html" style="color: var(--primary-color); text-decoration: none;">← Voltar ao login</a>
+        </div>
+
+        <div class="link-cadastro" style="margin-top: 12px; border-top: 1px solid #e2e8f0; padding-top: 12px;">
+            <a href="index.html">Voltar ao início →</a>
+        </div>
+    </main>
+
+    <!-- MENU DE NAVEGAÇÃO INFERIOR -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item" title="Início" id="navHome">
+            <i class='bx bxs-home'></i>
+            <span>Início</span>
+        </a>
+        <a href="explorar.html" class="nav-item" title="Explorar" id="navExplore">
+            <i class='bx bxs-compass'></i>
+            <span>Explorar</span>
+        </a>
+        <a href="favoritos.html" class="nav-item" title="Favoritos" id="navFav">
+            <i class='bx bxs-heart'></i>
+            <span>Favoritos</span>
+        </a>
+        <a href="perfil.html" class="nav-item" title="Minha Loja" id="navProfile">
+            <i class='bx bxs-store'></i>
+            <span>Loja</span>
+        </a>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/frontend-url-config.js"></script>
+    <script src="js/lojas-supabase.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        document.getElementById('formRecuperarSenha').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value.trim();
+            const btnRecuperar = document.getElementById('btnRecuperar');
+            const btnTexto = document.getElementById('btnTexto');
+            const erroMsg = document.getElementById('erroMsg');
+            const sucessoMsg = document.getElementById('sucessoMsg');
+
+            try {
+                erroMsg.style.display = 'none';
+                sucessoMsg.style.display = 'none';
+                btnRecuperar.disabled = true;
+                btnTexto.innerHTML = '<i class="bx bx-loader loading"></i> <span>Enviando...</span>';
+
+                // Enviar link de reset de senha com URL dinâmica
+                const resetUrl = FRONTEND_URL_CONFIG.buildUrl('/resetar-senha.html');
+                FRONTEND_URL_CONFIG.log('Reset de Senha', resetUrl);
+                
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                    redirectTo: resetUrl
+                });
+
+                if (error) {
+                    throw new Error(error.message);
+                }
+
+                // Mostrar mensagem de sucesso
+                sucessoMsg.style.display = 'block';
+                sucessoMsg.textContent = '✅ Link de reset enviado! Verifique seu email (inclusive spam)';
+                btnTexto.innerHTML = '<i class="bx bxs-envelope"></i> Enviar link de reset';
+                btnRecuperar.disabled = false;
+
+                // Limpar campo
+                document.getElementById('email').value = '';
+
+            } catch (error) {
+                console.error('Erro:', error);
+                erroMsg.style.display = 'block';
+                erroMsg.textContent = '❌ ' + (error.message || 'Erro ao enviar link');
+                btnTexto.innerHTML = '<i class="bx bxs-envelope"></i> Enviar link de reset';
+                btnRecuperar.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

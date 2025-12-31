@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resetar Senha - PromoCity</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        .login-container {
+            max-width: 450px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #0d6efd, #0099ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #0d6efd, #0099ff);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            margin-top: 24px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(13, 110, 253, 0.3);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .link-cadastro {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .link-cadastro a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .link-cadastro a:hover {
+            text-decoration: underline;
+        }
+
+        .erro-msg {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+            border-left: 4px solid #c33;
+        }
+
+        .sucesso-msg {
+            background: #efe;
+            color: #3c3;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+            border-left: 4px solid #3c3;
+        }
+
+        .loading {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .requisitos {
+            background: #f5f7fa;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 16px;
+        }
+
+        .requisito {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0;
+        }
+
+        .requisito.ok {
+            color: #3c3;
+        }
+
+        .requisito i {
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <main class="login-container">
+        <div class="login-header">
+            <h1>🔑 Nova Senha</h1>
+            <p>Crie uma nova senha para sua conta</p>
+        </div>
+
+        <div id="erroMsg" class="erro-msg"></div>
+        <div id="sucessoMsg" class="sucesso-msg"></div>
+
+        <form id="formResetarSenha">
+            <div class="form-group">
+                <label for="novaSenha">Nova Senha</label>
+                <input type="password" id="novaSenha" name="novaSenha" placeholder="Mínimo 8 caracteres" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmarSenha">Confirmar Senha</label>
+                <input type="password" id="confirmarSenha" name="confirmarSenha" placeholder="Repita a senha"
+                    required>
+            </div>
+
+            <div class="requisitos">
+                <div class="requisito" id="req-length">
+                    <i class='bx bx-x'></i> Mínimo 8 caracteres
+                </div>
+                <div class="requisito" id="req-match">
+                    <i class='bx bx-x'></i> Senhas iguais
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login" id="btnResetar" disabled>
+                <i class='bx bxs-lock'></i>
+                <span id="btnTexto">Atualizar Senha</span>
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 16px; font-size: 0.9rem;">
+            <a href="auth.html" style="color: var(--primary-color); text-decoration: none;">← Voltar ao login</a>
+        </div>
+
+        <div class="link-cadastro" style="margin-top: 12px; border-top: 1px solid #e2e8f0; padding-top: 12px;">
+            <a href="index.html">Voltar ao início →</a>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4"></script>
+    <script src="js/supabase-config.js"></script>
+    <script>
+        const novaSenha = document.getElementById('novaSenha');
+        const confirmarSenha = document.getElementById('confirmarSenha');
+        const btnResetar = document.getElementById('btnResetar');
+        const reqLength = document.getElementById('req-length');
+        const reqMatch = document.getElementById('req-match');
+
+        // Validar requisitos em tempo real
+        function validarRequisitos() {
+            const temLength = novaSenha.value.length >= 8;
+            const senhasIguais = novaSenha.value === confirmarSenha.value && novaSenha.value.length > 0;
+
+            // Atualizar visual dos requisitos
+            if (temLength) {
+                reqLength.classList.add('ok');
+                reqLength.innerHTML = '<i class="bx bxs-check-circle"></i> Mínimo 8 caracteres';
+            } else {
+                reqLength.classList.remove('ok');
+                reqLength.innerHTML = '<i class="bx bxs-x-circle"></i> Mínimo 8 caracteres';
+            }
+
+            if (senhasIguais) {
+                reqMatch.classList.add('ok');
+                reqMatch.innerHTML = '<i class="bx bxs-check-circle"></i> Senhas iguais';
+            } else {
+                reqMatch.classList.remove('ok');
+                reqMatch.innerHTML = '<i class="bx bxs-x-circle"></i> Senhas iguais';
+            }
+
+            // Habilitar botão apenas se tudo válido
+            btnResetar.disabled = !(temLength && senhasIguais);
+        }
+
+        novaSenha.addEventListener('input', validarRequisitos);
+        confirmarSenha.addEventListener('input', validarRequisitos);
+
+        // Enviar novo reset
+        document.getElementById('formResetarSenha').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const senha = novaSenha.value;
+            const btnTexto = document.getElementById('btnTexto');
+            const erroMsg = document.getElementById('erroMsg');
+            const sucessoMsg = document.getElementById('sucessoMsg');
+
+            try {
+                erroMsg.style.display = 'none';
+                sucessoMsg.style.display = 'none';
+                btnResetar.disabled = true;
+                btnTexto.innerHTML = '<i class="bx bx-loader loading"></i> <span>Atualizando...</span>';
+
+                // Atualizar senha no Supabase
+                const { error } = await supabaseClient.auth.updateUser({
+                    password: senha
+                });
+
+                if (error) {
+                    throw new Error(error.message);
+                }
+
+                // Mostrar mensagem de sucesso
+                sucessoMsg.style.display = 'block';
+                sucessoMsg.textContent = '✅ Senha atualizada com sucesso! Redirecionando...';
+                btnTexto.innerHTML = '<i class="bx bxs-check-circle"></i> Pronto!';
+
+                // Redirecionar para login após 2 segundos
+                setTimeout(() => {
+                    window.location.href = 'login-loja.html';
+                }, 2000);
+
+            } catch (error) {
+                console.error('Erro:', error);
+                erroMsg.style.display = 'block';
+                erroMsg.textContent = '❌ ' + (error.message || 'Erro ao atualizar senha');
+                btnTexto.innerHTML = '<i class="bx bxs-lock"></i> Atualizar Senha';
+                btnResetar.disabled = false;
+            }
+        });
+
+        // Validar na primeira carga
+        validarRequisitos();
+    </script>
+</body>
+
+</html>
